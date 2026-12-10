@@ -1,0 +1,61 @@
+from django.db import models
+from django.core.validators import MinValueValidator
+from django.core.exceptions import ValidationError
+
+
+class Project(models.Model):
+    name = models.CharField(max_length=200, unique=True)
+    features = models.JSONField(default=dict, blank=True)
+
+    estimated_low = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(0)]
+    )
+
+    estimated_high = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(0)]
+    )
+
+    model_version = models.CharField(max_length=50, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.name
+
+    def clean(self):
+        super().clean()
+
+        if (
+            self.estimated_low is not None
+            and self.estimated_high is not None
+            and self.estimated_high < self.estimated_low
+        ):
+            raise ValidationError(
+                "Estimated high effort cannot be lower than estimated low effort."
+            )
+
+
+class Actual(models.Model):
+    project = models.ForeignKey(
+        Project,
+        on_delete=models.CASCADE,
+        related_name="actuals"
+    )
+
+    effort_weeks = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        validators=[MinValueValidator(0.01)]
+    )
+
+    recorded_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.project.name} - {self.effort_weeks:.2f} weeks"

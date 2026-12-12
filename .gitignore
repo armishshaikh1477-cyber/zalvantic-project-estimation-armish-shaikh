@@ -4,3 +4,5 @@ __pycache__/
 .env
 *.py[cod]
 .DS_Store
+db.sqlite3
+.pytest_cache/

@@ -1,3 +1,4 @@
+
 pandas>=2.2
 numpy>=1.26
 matplotlib>=3.8
@@ -5,3 +6,9 @@ seaborn>=0.13
 jupyter>=1.0
 notebook>=7.0
 requests>=2.31
+scikit-learn>=1.5
+tabulate>=0.9
+pytest>=8.0
+Django>=5.2,<6.0
+pytest-django>=4.14
+djangorestframework>=3.18

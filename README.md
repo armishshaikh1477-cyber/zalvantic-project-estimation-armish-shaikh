@@ -1,69 +1,87 @@
-# Project Estimation Engine — Week 1 Data Exploration
+# Project Estimation Engine
 
 **Intern:** Armish Shaikh  
 **Programme:** Zalvantic Internship Programme  
 **Domain:** Data Science
 
-## Week 1 objective
-Collect and understand public software-effort data. This starter project explores two public datasets:
-- **COCOMO-81** — 63 projects; effort is recorded in person-months.
-- **Desharnais** — 81 projects; effort is recorded in person-hours.
+## Project Overview
 
-The two datasets are analyzed separately. Do not combine their effort values directly because their units differ.
+This repository contains the weekly development work for the Zalvantic Project Estimation Engine internship. The project explores software effort estimation using public datasets, baseline models, prediction intervals, and a Django application for storing project information and actual effort.
 
-## Repository structure
-```text
-week1_project_estimation/
-├── data/
-│   ├── raw/                 # downloaded source files; do not edit manually
-│   └── processed/
-├── docs/
-│   └── data_dictionary.md
-├── notebooks/
-│   └── 01_explore.ipynb
-├── .github/
-│   └── pull_request_template.md
-├── .gitignore
-├── requirements.txt
-└── README.md
+## Week 1: Data Exploration
+
+Two public software-effort datasets were collected and explored:
+
+- **COCOMO-81:** 63 projects; effort is recorded in person-months.
+- **Desharnais:** 81 projects; effort is recorded in person-hours.
+
+The datasets are analyzed separately because their effort units differ.
+
+### Week 1 work
+
+- Explored project size, effort, and productivity.
+- Checked missing values, duplicates, and potential outliers.
+- Created visualizations.
+- Prepared a data dictionary.
+
+## Week 5: Django Application and Admin
+
+A Django application was created to store software project information and actual effort records.
+
+### Main features
+
+- `Project` model stores project names, features, estimated effort ranges, and model versions.
+- `Actual` model stores recorded actual effort in weeks.
+- Django Admin allows users to add and manage projects and actual effort records.
+- Actual records can also be added directly from the Project admin page.
+- A management command generates synthetic Zalvantic-style projects.
+
+### Generate synthetic data
+
+Run the following command from the repository root:
+
+```powershell
+python manage.py generate_synthetic_projects --count 20 --seed 42
 ```
+
+- `--count` controls how many synthetic projects are processed.
+- `--seed` makes the generated data repeatable.
+- Generated projects include features such as pages, user roles, payments, integrations, platforms, and AI features.
+
+**Important:** Generated records are synthetic demonstration data. They are not real client projects or actual company records.
+
+### Run the Django application
+
+```powershell
+python manage.py migrate
+python manage.py runserver
+```
+
+Open the Django Admin page:
+
+`http://127.0.0.1:8000/admin/`
+
+Log in using your Django superuser account to manage projects and actual effort records.
+
+To create an administrator account for a fresh setup:
+
+```powershell
+python manage.py createsuperuser
+```
+
+## Run the Tests
+
+Run the complete test suite:
+
+```powershell
+python -m pytest -v
+```
+
+The tests cover effort-estimation metrics, prediction intervals, and Django project and actual models.
 
 ## Setup (Windows PowerShell)
+
+Python 3.11 is used for this project.
+
 ```powershell
-py -3.11 -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-```
-
-## Run the notebook
-```powershell
-jupyter notebook
-```
-Open `notebooks/01_explore.ipynb` and run all cells from top to bottom. The first data-loading cell downloads the public CSV files into `data/raw/`. An internet connection is required for the first run.
-
-## Data sources
-1. COCOMO-81 CSV: https://raw.githubusercontent.com/Derek-Jones/Software-estimation-datasets/main/COCOMO-81.csv
-2. Desharnais CSV: https://raw.githubusercontent.com/Derek-Jones/Software-estimation-datasets/main/Desharnais.csv
-
-The source repository describes these as public software-estimation datasets and provides dataset provenance. Preserve source attribution when reusing them.
-
-## Important data-handling notes
-- Keep the original downloaded files unchanged in `data/raw/`.
-- COCOMO-81 `actual` is measured in **person-months**.
-- Desharnais `Effort` is measured in **person-hours**.
-- In Desharnais, `-1` is used as a missing/sentinel value in some experience fields. The notebook reports this and converts it to missing (`NaN`) only in the analysis copy.
-- The notebook checks missing values, duplicates, descriptive statistics, and IQR outliers. It does not delete outliers automatically.
-- This week is exploratory only. No predictive model is trained.
-
-## Week 1 completion checklist
-- [ ] Repository and virtual environment created
-- [ ] Two public datasets downloaded
-- [ ] Data dictionary reviewed and committed
-- [ ] Notebook run successfully
-- [ ] At least six plots reviewed, each with a one-sentence takeaway
-- [ ] Work committed on branch `week-1-data-exploration`
-- [ ] Pull request opened with title: `Week 1: Collect and understand the estimation data`
-
-## Attribution
-Datasets: Derek Jones, *Software-estimation-datasets* GitHub repository. Dataset records retain the original dataset names and definitions. Internship project: Zalvantic Internship Programme.
+py -3.11 -m

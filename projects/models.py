@@ -59,3 +59,37 @@ class Actual(models.Model):
 
     def __str__(self):
         return f"{self.project.name} - {self.effort_weeks:.2f} weeks"
+
+class Estimate(models.Model):
+    project = models.ForeignKey(
+        Project,
+        on_delete=models.CASCADE,
+        related_name="estimates"
+    )
+
+    input_features = models.JSONField(default=dict)
+
+    estimated_low = models.DecimalField(
+        max_digits=10,
+        decimal_places=2
+    )
+
+    estimated_expected = models.DecimalField(
+        max_digits=10,
+        decimal_places=2
+    )
+
+    estimated_high = models.DecimalField(
+        max_digits=10,
+        decimal_places=2
+    )
+
+    top_drivers = models.JSONField(default=list)
+    similar_projects = models.JSONField(default=list)
+
+    model_version = models.CharField(max_length=100)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Estimate for {self.project.name} ({self.model_version})"

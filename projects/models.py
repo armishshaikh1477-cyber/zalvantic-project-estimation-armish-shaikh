@@ -60,6 +60,7 @@ class Actual(models.Model):
     def __str__(self):
         return f"{self.project.name} - {self.effort_weeks:.2f} weeks"
 
+
 class Estimate(models.Model):
     project = models.ForeignKey(
         Project,
@@ -93,3 +94,31 @@ class Estimate(models.Model):
 
     def __str__(self):
         return f"Estimate for {self.project.name} ({self.model_version})"
+
+
+class ModelVersion(models.Model):
+    version = models.CharField(max_length=100, unique=True)
+
+    # Evaluation metrics
+    mae = models.FloatField()
+    mmre = models.FloatField()
+    pred25 = models.FloatField()
+
+    # Prediction interval performance
+    coverage = models.FloatField(default=0.0)
+    mean_error = models.FloatField(default=0.0)
+
+    # Training information
+    training_samples = models.PositiveIntegerField()
+    test_samples = models.PositiveIntegerField()
+
+    # Feature statistics for drift detection
+    feature_stats = models.JSONField(default=dict)
+
+    # Saved model location
+    artifact_path = models.CharField(max_length=500)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.version

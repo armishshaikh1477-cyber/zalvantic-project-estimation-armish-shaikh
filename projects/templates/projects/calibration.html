@@ -1,0 +1,229 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Model Calibration Dashboard</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+            color: #263238;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #17365d;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 320px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        th {
+            background: #17365d;
+            color: white;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            background: white;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Model Calibration Dashboard</h1>
+
+    <p class="subtitle">
+        Monitor and compare model performance across versions.
+    </p>
+
+    {% if versions %}
+
+    <div class="chart-grid">
+
+        <div class="card">
+            <h2>Model Error (MAE)</h2>
+            <div class="chart-container">
+                <canvas id="errorChart"></canvas>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Prediction Coverage</h2>
+            <div class="chart-container">
+                <canvas id="coverageChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card" style="margin-top: 25px;">
+        <h2>Model Version History</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Version</th>
+                    <th>MAE</th>
+                    <th>MMRE</th>
+                    <th>Pred(25)</th>
+                    <th>Coverage</th>
+                    <th>Training Samples</th>
+                    <th>Test Samples</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for model in versions %}
+                <tr>
+                    <td>{{ model.version }}</td>
+                    <td>{{ model.mae|floatformat:3 }}</td>
+                    <td>{{ model.mmre|floatformat:3 }}</td>
+                    <td>{{ model.pred25|floatformat:3 }}</td>
+                    <td>{{ model.coverage|floatformat:2 }}</td>
+                    <td>{{ model.training_samples }}</td>
+                    <td>{{ model.test_samples }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+
+    <div class="empty">
+        <h2>No Model Versions Available</h2>
+        <p>Run the train_models command to create your first model version.</p>
+    </div>
+
+    {% endif %}
+
+</div>
+
+{{ versions|json_script:"model-data" }}
+
+<script>
+    const modelData = JSON.parse(
+        document.getElementById("model-data").textContent
+    );
+
+    const labels = modelData.map(model => model.version);
+
+    if (labels.length > 0) {
+
+        const maeValues = modelData.map(model => model.mae);
+
+        const coverageValues = modelData.map(
+            model => model.coverage * 100
+        );
+
+        new Chart(document.getElementById("errorChart"), {
+            type: "line",
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: "MAE",
+                    data: maeValues,
+                    borderColor: "#e67e22",
+                    backgroundColor: "rgba(230,126,34,0.15)",
+                    fill: true,
+                    tension: 0.3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: "Mean Absolute Error"
+                        }
+                    }
+                }
+            }
+        });
+
+        new Chart(document.getElementById("coverageChart"), {
+            type: "bar",
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: "Coverage (%)",
+                    data: coverageValues,
+                    backgroundColor: "#3498db"
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        title: {
+                            display: true,
+                            text: "Coverage Percentage"
+                        }
+                    }
+                }
+            }
+        });
+    }
+</script>
+
+</body>
+</html>

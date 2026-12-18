@@ -2,10 +2,11 @@
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework import status
+from django.shortcuts import render
 
 from projects.serializers import EstimateRequestSerializer
 from projects.estimation_service import estimate_project
-from projects.models import Project, Estimate
+from projects.models import Project, Estimate, ModelVersion
 
 
 @api_view(["POST"])
@@ -54,6 +55,27 @@ def estimate_api(request):
             {"error": str(error)},
             status=status.HTTP_400_BAD_REQUEST
         )
-from django.shortcuts import render
 
-# Create your views here.
+
+def calibration_dashboard(request):
+    """Display model performance across training versions."""
+
+    versions = list(
+        ModelVersion.objects.order_by("created_at").values(
+            "version",
+            "mae",
+            "mmre",
+            "pred25",
+            "coverage",
+            "training_samples",
+            "test_samples",
+        )
+    )
+
+    context = {"versions": versions}
+
+    return render(
+        request,
+        "projects/calibration.html",
+        context
+    )
